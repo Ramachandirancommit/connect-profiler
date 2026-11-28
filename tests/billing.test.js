@@ -1,0 +1,12 @@
+import {describe,it,expect} from 'vitest';
+import {createHmac} from 'node:crypto';
+import express from 'express';
+import request from 'supertest';
+import {PLANS,validSignature,annualEnd,registerBilling} from '../server/src/billing.js';
+describe('business billing safeguards',()=>{
+ it('keeps exact annual prices in currency subunits',()=>{expect(PLANS.find(p=>p.key==='low').prices).toEqual({INR:700000,USD:70000});expect(PLANS.find(p=>p.key==='medium').prices.USD).toBeUndefined();expect(PLANS.find(p=>p.key==='worldwide').prices.INR).toBe(7500000);});
+ it('rejects forged or malformed payment signatures',()=>{const body='order_example|pay_example',secret='test-secret';const signature=createHmac('sha256',secret).update(body).digest('hex');expect(validSignature(body,signature,secret)).toBe(true);expect(validSignature(body+'x',signature,secret)).toBe(false);expect(validSignature(body,'xx',secret)).toBe(false);expect(validSignature(body,signature,'')).toBe(false);expect(validSignature(body,signature,'')).toBe(false);});
+ it('grants a calendar year including leap-day boundaries',()=>{expect(annualEnd('2024-02-29T12:00:00Z').toISOString()).toBe('2025-02-28T12:00:00.000Z');});
+ it('cannot authorize automatic renewal before explicit activation',async()=>{const old=process.env.RAZORPAY_RENEWALS_ENABLED;process.env.RAZORPAY_RENEWALS_ENABLED='false';try{const app=express();app.use(express.json());registerBilling(app,{query:()=>{throw new Error('Database must not be queried');}},{requireRole:()=>((_req,_res,next)=>next())});expect((await request(app).post('/api/billing/subscriptions').send({planKey:'low',currency:'INR',consent:true})).status).toBe(503);expect((await request(app).post('/api/billing/subscriptions/verify').send({})).status).toBe(503);expect((await request(app).post('/api/billing/subscriptions/cancel').send({})).status).toBe(503);}finally{if(old===undefined)delete process.env.RAZORPAY_RENEWALS_ENABLED;else process.env.RAZORPAY_RENEWALS_ENABLED=old;}});
+ it('cannot create charges before explicit checkout enablement',async()=>{const old=process.env.RAZORPAY_CHECKOUT_ENABLED;process.env.RAZORPAY_CHECKOUT_ENABLED='false';try{const app=express();app.use(express.json());registerBilling(app,{query:()=>{throw new Error('Database must not be queried');}},{requireRole:()=>((_req,_res,next)=>next())});expect((await request(app).post('/api/billing/orders').send({planKey:'low',currency:'INR'})).status).toBe(503);}finally{if(old===undefined)delete process.env.RAZORPAY_CHECKOUT_ENABLED;else process.env.RAZORPAY_CHECKOUT_ENABLED=old;}});
+});

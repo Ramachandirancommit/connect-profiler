@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+const base=process.env.VERIFY_URL||`http://127.0.0.1:${process.env.PORT||4000}`;
+const health=await fetch(base+'/api/health');assert.equal(health.status,200);assert.equal((await health.json()).database,'connected');
+assert.equal((await fetch(base)).status,200);
+assert.equal((await fetch(base+'/login')).status,200);
+assert.equal((await fetch(base+'/api/employee/me')).status,401);
+assert.equal((await fetch(base+'/api/recruiter/company')).status,401);
+assert.equal((await fetch(base+'/api/admin/organizations/pending')).status,401);
+assert.equal((await fetch(base+'/api/profile')).status,404);
+console.log('PASS: frontend, SPA routes, database health, authentication boundaries and retired shared-profile API. No account data changed.');

@@ -1,0 +1,13 @@
+# Use with compose.production.yml. Reuses the existing Caddy proxy.
+services:
+  nginx: !reset null
+  app:
+    shm_size: 256mb
+    networks:
+      default: {}
+      proxy:
+        aliases: [connect-app]
+networks:
+  proxy:
+    external: true
+    name: synccommit-email-proxy

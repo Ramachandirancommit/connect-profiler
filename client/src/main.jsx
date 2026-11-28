@@ -1,0 +1,10 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {ThemeProvider,createTheme,CssBaseline} from '@mui/material';
+import {BrowserRouter} from 'react-router-dom';
+import {QueryClientProvider} from '@tanstack/react-query';
+import {queryClient} from './api';
+import App from './App';
+import './platform.css';
+const theme=createTheme({palette:{primary:{main:'#1458F5',dark:'#0B347C'},background:{default:'#F3F7FF',paper:'#fff'},text:{primary:'#101F44',secondary:'#5d6c87'},success:{main:'#17854A'}},typography:{fontFamily:'Inter, Segoe UI, Arial, sans-serif',fontSize:14,h3:{fontWeight:800},h4:{fontWeight:800},h5:{fontWeight:750},h6:{fontWeight:700},button:{textTransform:'none',fontWeight:650}},shape:{borderRadius:12},components:{MuiButton:{defaultProps:{disableElevation:true},styleOverrides:{root:{minHeight:42}}},MuiTextField:{defaultProps:{fullWidth:true,size:'small'}},MuiCard:{styleOverrides:{root:{border:'1px solid #D8E3F5',boxShadow:'0 5px 24px #17376b08'}}}}});
+createRoot(document.getElementById('root')).render(<React.StrictMode><ThemeProvider theme={theme}><CssBaseline/><QueryClientProvider client={queryClient}><BrowserRouter><App/></BrowserRouter></QueryClientProvider></ThemeProvider></React.StrictMode>);

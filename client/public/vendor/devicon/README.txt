@@ -1,0 +1,1 @@
+Technology catalog and font: Devicon v2.17.0 (https://github.com/devicons/devicon), MIT license included. SVG logos fetched from the same release; Node.js chip uses a local vector treatment matching the supplied reference. Technology trademarks belong to their respective owners. All assets are served locally.

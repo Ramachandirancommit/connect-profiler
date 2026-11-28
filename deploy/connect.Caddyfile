@@ -1,0 +1,6 @@
+connect.synccommit.com {
+  header Strict-Transport-Security "max-age=31536000"
+  reverse_proxy connect-app:4000 {
+    header_up X-Forwarded-For {client_ip}
+  }
+}

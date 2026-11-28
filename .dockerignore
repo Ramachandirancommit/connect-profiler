@@ -1,0 +1,16 @@
+﻿node_modules
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+.git
+client/dist
+.tmp
+test-results
+playwright-report
+deploy/tls
+.aws
+.codex
+.agents
+
+server.env
